@@ -130,7 +130,7 @@ function InstallContext:write_node_exec_wrapper(new_executable_rel_path, script_
     end
     return self:write_shell_exec_wrapper(
         new_executable_rel_path,
-        ("node %q"):format(path.concat {
+        ("bunx --bun %q"):format(path.concat {
             self:get_install_path(),
             script_rel_path,
         })

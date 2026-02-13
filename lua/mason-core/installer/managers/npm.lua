@@ -14,11 +14,11 @@ local M = {}
 ---@return boolean
 local function npm_version_satisfies(predicate)
     return Result.try(function(try)
-        local npm_versions = try(spawn.npm { "version", "--json" }).stdout
+        local npm_versions = try(spawn.bun { "version", "--json" }).stdout
         ---@type { npm: string }
         local versions = try(Result.pcall(vim.json.decode, npm_versions))
         ---@type Semver
-        local npm_version = try(semver.parse(versions.npm))
+        local npm_version = try(semver.parse(versions.bun))
         return predicate(npm_version)
     end):get_or_else(false)
 end
@@ -28,7 +28,7 @@ function M.init()
     log.debug "npm: init"
     local ctx = installer.context()
     return Result.try(function(try)
-        try(ctx.spawn.npm {
+        try(ctx.spawn.bun {
             "init",
             "--yes",
             "--scope=mason",
@@ -60,11 +60,11 @@ end
 ---@param opts? { extra_packages?: string[] }
 function M.install(pkg, version, opts)
     opts = opts or {}
-    log.fmt_debug("npm: install %s %s %s", pkg, version, opts)
+    log.fmt_debug("bun: add %s %s %s", pkg, version, opts)
     local ctx = installer.context()
     ctx.stdio_sink:stdout(("Installing npm package %s@%s…\n"):format(pkg, version))
-    return ctx.spawn.npm {
-        "install",
+    return ctx.spawn.bun {
+        "add",
         ("%s@%s"):format(pkg, version),
         opts.extra_packages or vim.NIL,
     }
@@ -75,7 +75,7 @@ end
 function M.uninstall(pkg)
     local ctx = installer.context()
     ctx.stdio_sink:stdout(("Uninstalling npm package %s…\n"):format(pkg))
-    return ctx.spawn.npm { "uninstall", pkg }
+    return ctx.spawn.bun { "remove", pkg }
 end
 
 ---@param exec string
